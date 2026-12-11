@@ -17,7 +17,29 @@ export default function ListScreen({ navigation }) {
   const [searchText, setSearchText] = useState('');
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  async function fetchCities(queryText) {
+    setLoading(true);
+    setError(null);
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?count=${API_COUNT}&language=tr&name=${encodeURIComponent(queryText)}`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error('Sunucu yanıt vermedi');
+      }
+      const data = await response.json();
+      setCities(data.results || []);
+      setVisibleCount(PAGE_SIZE);
+    } catch (err) {
+      console.log('Şehirler yüklenirken hata oluştu:', err.message);
+      setError('Bağlantı hatası. İnternet bağlantınızı kontrol edin.');
+      setCities([]);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     const query = searchText.trim().toLocaleLowerCase('tr-TR');
@@ -29,30 +51,17 @@ export default function ListScreen({ navigation }) {
     const activeQuery = query.length === 0 ? DEFAULT_QUERY : query;
 
     const timer = setTimeout(() => {
-      async function fetchCities() {
-        setLoading(true);
-        try {
-          const url = `https://geocoding-api.open-meteo.com/v1/search?count=${API_COUNT}&language=tr&name=${encodeURIComponent(activeQuery)}`;
-          const response = await fetch(url);
-          if (!response.ok) {
-            throw new Error('Sunucu yanıt vermedi');
-          }
-          const data = await response.json();
-          setCities(data.results || []);
-          setVisibleCount(PAGE_SIZE);
-        } catch (error) {
-          console.error('Şehirler yüklenirken hata oluştu:', error);
-          setCities([]);
-        } finally {
-          setLoading(false);
-        }
-      }
-
-      fetchCities();
+      fetchCities(activeQuery);
     }, 400);
 
     return () => clearTimeout(timer);
   }, [searchText]);
+
+  function handleRetry() {
+    const query = searchText.trim().toLocaleLowerCase('tr-TR');
+    const activeQuery = query.length >= 2 ? query : DEFAULT_QUERY;
+    fetchCities(activeQuery);
+  }
 
   function renderCityItem({ item }) {
     const subtitle = [item.admin1, item.country].filter(Boolean).join(', ');
@@ -85,6 +94,13 @@ export default function ListScreen({ navigation }) {
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#2563EB" />
+        </View>
+      ) : error ? (
+        <View style={styles.center}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={handleRetry}>
+            <Text style={styles.retryText}>Tekrar dene</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <FlatList
@@ -137,6 +153,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 24,
   },
   listContent: {
     paddingHorizontal: 16,
@@ -177,6 +194,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   loadMoreText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#DC2626',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  retryButton: {
+    backgroundColor: '#2563EB',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 10,
+  },
+  retryText: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
