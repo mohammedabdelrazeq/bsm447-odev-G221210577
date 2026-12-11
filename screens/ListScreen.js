@@ -9,13 +9,15 @@ import {
   StyleSheet,
 } from 'react-native';
 
-const DEFAULT_QUERY = 'an';
+const DEFAULT_QUERY = 'san';
 const API_COUNT = 50;
+const PAGE_SIZE = 10;
 
 export default function ListScreen({ navigation }) {
   const [searchText, setSearchText] = useState('');
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
     const query = searchText.trim().toLocaleLowerCase('tr-TR');
@@ -37,6 +39,7 @@ export default function ListScreen({ navigation }) {
           }
           const data = await response.json();
           setCities(data.results || []);
+          setVisibleCount(PAGE_SIZE);
         } catch (error) {
           console.error('Şehirler yüklenirken hata oluştu:', error);
           setCities([]);
@@ -65,6 +68,9 @@ export default function ListScreen({ navigation }) {
     );
   }
 
+  const visibleCities = cities.slice(0, visibleCount);
+  const hasMore = visibleCount < cities.length;
+
   return (
     <View style={styles.container}>
       <TextInput
@@ -82,7 +88,7 @@ export default function ListScreen({ navigation }) {
         </View>
       ) : (
         <FlatList
-          data={cities}
+          data={visibleCities}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderCityItem}
           contentContainerStyle={styles.listContent}
@@ -90,6 +96,18 @@ export default function ListScreen({ navigation }) {
           ListEmptyComponent={
             !loading && cities.length === 0 ? (
               <Text style={styles.emptyText}>Sonuç bulunamadı.</Text>
+            ) : null
+          }
+          ListFooterComponent={
+            hasMore ? (
+              <TouchableOpacity
+                style={styles.loadMoreButton}
+                onPress={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              >
+                <Text style={styles.loadMoreText}>
+                  Daha fazla ({visibleCities.length} / {cities.length})
+                </Text>
+              </TouchableOpacity>
             ) : null
           }
         />
@@ -148,5 +166,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#64748B',
     marginTop: 32,
+  },
+  loadMoreButton: {
+    backgroundColor: '#2563EB',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 6,
+    marginBottom: 12,
+  },
+  loadMoreText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
