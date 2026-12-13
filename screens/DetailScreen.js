@@ -7,6 +7,9 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const STORAGE_KEY = 'saved_cities';
 
 function getWeatherEmoji(code) {
   if (code === 0) return '☀️';
@@ -33,6 +36,51 @@ export default function DetailScreen({ route }) {
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    async function checkIfSaved() {
+      if (city?.id == null) {
+        setIsSaved(false);
+        return;
+      }
+
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        const savedList = raw ? JSON.parse(raw) : [];
+        const exists = savedList.some((item) => item.id === city.id);
+        setIsSaved(exists);
+      } catch (err) {
+        console.log('Kayıt durumu kontrol edilemedi:', err.message);
+      }
+    }
+
+    checkIfSaved();
+  }, [city?.id]);
+
+  async function handleToggleSave() {
+    if (!city || city.id == null) {
+      return;
+    }
+
+    try {
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      const savedList = raw ? JSON.parse(raw) : [];
+      const exists = savedList.some((item) => item.id === city.id);
+
+      if (exists) {
+        const updatedList = savedList.filter((item) => item.id !== city.id);
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+        setIsSaved(false);
+      } else {
+        const updatedList = [city, ...savedList];
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedList));
+        setIsSaved(true);
+      }
+    } catch (err) {
+      console.log('Şehir kaydedilirken hata oluştu:', err.message);
+    }
+  }
 
   async function fetchForecast() {
     if (city?.latitude == null || city?.longitude == null) {
@@ -86,6 +134,19 @@ export default function DetailScreen({ route }) {
           <Text style={styles.label}>Ülke</Text>
           <Text style={styles.value}>{city?.country || '-'}</Text>
         </View>
+
+        <TouchableOpacity
+          style={[
+            styles.saveButton,
+            isSaved ? styles.saveButtonSaved : styles.saveButtonDefault,
+          ]}
+          onPress={handleToggleSave}
+        >
+          <Text style={styles.saveButtonText}>
+            {isSaved ? 'Kaydedildi (Kaldır)' : 'Kaydet'}
+          </Text>
+        </TouchableOpacity>
+
         <Text style={styles.sectionTitle}>7 Günlük UV ve Gün Işığı Tahmini</Text>
       </View>
     );
@@ -198,6 +259,23 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#0F172A',
     marginTop: 2,
+  },
+  saveButton: {
+    marginTop: 14,
+    paddingVertical: 13,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  saveButtonDefault: {
+    backgroundColor: '#2563EB',
+  },
+  saveButtonSaved: {
+    backgroundColor: '#16A34A',
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
   sectionTitle: {
     fontSize: 18,
