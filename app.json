@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bsm447-odev-G221210577",
+    "name": "UV Hava Durumu",
     "slug": "bsm447-odev-G221210577",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,11 +10,10 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.g221210577.uvhavadurumu",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#2563EB",
+        "foregroundImage": "./assets/icon.png"
       }
     },
     "web": {
@@ -22,6 +21,11 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c3ff43e1-d4f9-4132-9b80-fa96559c6bc5"
+      }
+    }
   }
 }
