@@ -15,6 +15,8 @@ React Native ve Expo kullanılarak geliştirilmiş 3 ekranlı (**Liste**, **Deta
 - **APK İndirme Bağlantısı (EAS Build):** [APK İndir](https://expo.dev/artifacts/eas/b-utfB39BT54s5lp8ckQfYxodNLF4Zo9rrZ69ONY7LQ.apk)
 - **Uygulama Ekran Kaydı (Maks. 1 Dakika):** [Demo Videosunu İzle](https://drive.google.com/file/d/1J7d6yfQmJ9VI1-1dwHQKaAadrcTh0BlY/view?usp=drivesdk)
 
+- **GitHub Deposu:** [bsm447-odev-G221210577](https://github.com/mohammedabdelrazeq/bsm447-odev-G221210577.git)
+
 ## Kullanılan API Adresleri
 
 - **Şehir Arama (Geocoding):** `https://geocoding-api.open-meteo.com/v1/search?count=50&language=tr&name={arama}`
